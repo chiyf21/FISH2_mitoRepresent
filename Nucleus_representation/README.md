@@ -1,6 +1,8 @@
 # FISH2 | Nuclear representations
 
-Learn one vector per segmented nucleus from its physical surface and local electron microscopy (EM) windows. This directory contains the V5 representation workflow. It starts from QC-reviewed nuclear masks or frozen embeddings. Segmentation, private storage adapters, annotations, checkpoints and benchmark outputs are external.
+Learn one vector per segmented nucleus from its physical surface and local electron microscopy (EM) windows. This directory contains the V5 representation workflow. It starts from QC-reviewed nuclear masks or frozen embeddings. Segmentation, private storage adapters, cell-type annotations, checkpoints and benchmark scores are external.
+
+**[Download the V5 nucleus roster and frozen embeddings](release/v5/README.md)** for the body ID lookup, QC flags, NumPy arrays and integrity checks.
 
 | Stage | Entry point | Product |
 | --- | --- | --- |
