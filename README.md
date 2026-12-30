@@ -11,6 +11,10 @@ Fusion50 trains two masked autoencoders separately, applies 20 epochs of point-o
 
 Fusion uses the original per-layer CLS readouts at L9–L12, modality variance balancing, LayerNorm, image projection and concatenation before the MLP. The objective combines VICReg, filtered InfoNCE and modality CLS regularizers. Positive pairs are two views of the same instance. The 20 nearest other instances are excluded from the negatives for each anchor when the batch permits.
 
+## Nuclear representations
+
+See [Nucleus_representation](Nucleus_representation/README.md) for the separate nuclear workflow, frozen features and [pretrained Image and Pair modules](Nucleus_representation/weights/README.md).
+
 ## Run
 
 Use the project PyTorch environment or install the dependencies in `fusion50/requirements.txt`. Run these commands from the repository root. In the commands below, `$RUN` is a new absolute output directory outside Git. For CUDA training, set the visible GPUs to match the requested process count.
@@ -47,7 +51,7 @@ CUDA_VISIBLE_DEVICES=2 python fusion50/refine/export.py \
   --output "$RUN/embeddings"
 ```
 
-Export creates `fused_12.npy` and `instance_map.csv` in the same row order. Input data, run outputs and weights stay outside the checkout. Load only trusted checkpoints. [Source provenance](SOURCE_MAP.md).
+Export creates `fused_12.npy` and `instance_map.csv` in the same row order. Fusion50 input data, run outputs and weights stay outside the checkout. Load only trusted checkpoints. [Source provenance](SOURCE_MAP.md).
 
 ## Experiment records
 

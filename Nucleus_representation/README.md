@@ -1,6 +1,6 @@
 # FISH2 | Nuclear representations
 
-Learn one vector per segmented nucleus from its physical surface and local electron microscopy (EM) windows. This directory contains the V5 representation workflow. It starts from QC-reviewed nuclear masks or frozen embeddings. Segmentation, private storage adapters, cell-type annotations, checkpoints and benchmark scores are external.
+Learn one vector per segmented nucleus from its physical surface and local electron microscopy (EM) windows. This directory contains the V5 representation workflow. It starts from QC-reviewed nuclear masks or frozen embeddings. See the [V5 inference weights and extraction guide](weights/README.md) for the local EM MAE and Pair projections. The Point-MAE checkpoint, private storage adapters, cell-type annotations and benchmark scores are external. The companion [segmentation repository](https://github.com/chiyf21/FISH2_mitoSeg) hosts the nucleus segmentation workflow.
 
 **[Download the V5 nucleus roster and frozen embeddings](release/v5/README.md)** for the body ID lookup, QC flags, NumPy arrays and integrity checks.
 
@@ -10,6 +10,7 @@ Learn one vector per segmented nucleus from its physical surface and local elect
 | Train Point-MAE | [train_point.py](train_point.py) | Point encoder and 384D readout |
 | Collect membrane windows | [windows.py](windows.py) | Per-nucleus EM and valid-plane masks |
 | Train local MAE and paired projections | [train_em.py](train_em.py), [em_mae.py](em_mae.py) | Image, Point, Pair and Overall |
+| Extract with frozen weights | [inference.py](inference.py) | Image and optional Pair from aligned local groups |
 | Probe cell types | [evaluate.py](evaluate.py) | Pooled out-of-fold metrics and predictions |
 | Probe geometry | [geometry.py](geometry.py) | Cross-validated Ridge predictions summarized by R-squared |
 

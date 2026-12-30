@@ -1,0 +1,7 @@
+*
+!.gitattributes
+!.gitignore
+!SHA256SUMS
+!README.md
+!local_mae.pt
+!pair.pt
