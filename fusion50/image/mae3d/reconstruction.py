@@ -129,7 +129,7 @@ def load_model(checkpoint_path, device, model_kwargs=None):
 
     # Handle possible DataParallel wrapping (keys starting with 'module.')
     if isinstance(checkpoint, dict):
-        # 按优先级尝试常见键名
+        # Try common checkpoint keys in priority order.
         if 'model' in checkpoint:
             state_dict = checkpoint['model']
         elif 'model_state_dict' in checkpoint:
@@ -137,13 +137,13 @@ def load_model(checkpoint_path, device, model_kwargs=None):
         elif 'state_dict' in checkpoint:
             state_dict = checkpoint['state_dict']
         else:
-            # 如果没有这些键，假设整个 checkpoint 就是 state_dict
+            # With no recognized key, treat the full checkpoint as the state dict.
             state_dict = checkpoint
     else:
-        # 如果不是字典，直接当作 state_dict
+        # Use a non-dictionary checkpoint directly as the state dict.
         state_dict = checkpoint
 
-    # 处理 DataParallel 包装（移除 'module.' 前缀）
+    # Remove the module. prefix added by DataParallel.
     if list(state_dict.keys())[0].startswith('module.'):
         state_dict = {k[7:]: v for k, v in state_dict.items()}
 

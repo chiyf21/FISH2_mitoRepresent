@@ -95,27 +95,27 @@ def main():
         min_iterations=min(iterations), max_iterations=max(iterations),
         rf_body_regression="all 3 representations reproduce historical RF",
         compartment_lr_regression_status="matches prior scores and confusion counts"))
-    lines = ["# Fish2 Cell Type：固定LR基准", "",
-        "reviewed81_v1：5568实例、81 bodies、6类。三种表示严格复用冻结五折body-disjoint划分（seed=20261113），不调参、不选最佳checkpoint。",
-        "每折全部训练类型混合拟合一个多分类LR；训练折StandardScaler，L2、C=1、lbfgs、class_weight=balanced、max_iter=3000、random_state=SEED+fold。实例OOF后按body平均log10(clip(p,1e-15,1))取argmax。",
-        "RF采用原100树/叶权重0.01/逆训练类别计数sample_weight协议，不标准化。两分类器共享实例、标签、fold及聚合定义。",
+    lines = ["# Fish2 cell type prediction with fixed logistic regression", "",
+        "The reviewed81_v1 cohort contains 5,568 instances from 81 bodies in six classes. All three representations use the same five body-disjoint folds (seed 20261113). The benchmark used no hyperparameter search or checkpoint selection.",
+        "Each fold pools all training classes into one multinomial logistic regression (LR). StandardScaler uses only the training fold. LR uses L2, C=1, lbfgs, balanced class weights, max_iter=3000 and random_state=SEED+fold. For each body, take the argmax of the class-wise mean log10(clip(p, 1e-15, 1)) over out-of-fold (OOF) instance probabilities.",
+        "The random forest (RF) uses 100 trees, min_weight_fraction_leaf=0.01, inverse class counts as training sample weights and unscaled features. Both classifiers use the same instances, labels, folds and aggregation.",
         "",
-        "| 表示 | 评价 | RF BA | RF Macro-F1 | LR BA | LR Macro-F1 | Δ BA | Δ Macro-F1 |",
+        "| Representation | Level | RF BA | RF Macro-F1 | LR BA | LR Macro-F1 | Delta BA | Delta Macro-F1 |",
         "|---|---|---:|---:|---:|---:|---:|---:|"]
     for row in rows:
-        level = "实例" if row["level"] == "per_mito" else "body聚合"
+        level = "Instance" if row["level"] == "per_mito" else "Body aggregate"
         lines.append(f"| {row['representation']} | {level} | {row['rf_ba']:.4f} | {row['rf_macro_f1']:.4f} | "
             f"{row['lr_ba']:.4f} | {row['lr_macro_f1']:.4f} | {row['delta_ba']:+.4f} | {row['delta_macro_f1']:+.4f} |")
-    lines += ["", "Δ=LR−RF，0–1分数绝对差值。没有进行统计显著性检验。",
-        f"15次LR拟合全部收敛，迭代次数{min(iterations)}–{max(iterations)}；7项单元测试通过。Compartment LR与三组Cell Type RF历史回归通过：BA/Macro-F1容差1e-12，混淆矩阵计数完全一致。", "",
-        "Balanced与Fused来自同一Fish2 Fusion50 refine_epoch050.pt；仅复用已注册向量和实例映射，没有Encoder推理。Handcrafted使用固定22列。"]
+    lines += ["", "Delta is LR minus RF on the 0 to 1 scale. BA denotes balanced accuracy. No statistical significance test was performed.",
+        f"All 15 LR fits converged in {min(iterations)} to {max(iterations)} iterations. Seven unit tests passed. Historical checks for compartment LR and all three cell-type RF runs matched BA and macro-F1 within 1e-12 and reproduced confusion counts exactly.", "",
+        "Balanced and Fused share the Fish2 Fusion50 checkpoint `refine_epoch050.pt`. The evaluation reused registered vectors and instance maps without rerunning the encoder. Handcrafted uses the fixed set of 22 columns."]
     for representation, info in run_records.items():
-        lines += ["", f"**{representation}**", "", f"- LR运行：{info['lr']}", f"- RF运行：{info['rf']}",
-                  f"- LR代码提交：{info['lr_code']}", f"- 向量descriptor：{info['descriptor']}"]
-    lines += ["", "RF对照来源：Handcrafted/Balanced复用既有已核验OOF；Fused补算同协议RF OOF以补齐实例指标，body混淆矩阵/BA/Macro-F1复现原历史结果。旧RF运行和冻结资产均未覆盖。",
-        "本固定基准中，Balanced与Fused的LR body级BA和Macro-F1均高于对应RF；因此建议将这套固定LR作为当前learned embedding的线性评价方法，并保留RF非线性对照。Handcrafted没有同样的BA提升，不能泛化为所有表示或所有新checkpoint上LR都更优。没有进行超参数搜索或模型选择。",
-        "每个运行均保存owner、checkpoint/embedding身份与hash、冻结实例/fold、实例及body OOF、混淆矩阵、指标、训练记录和完整日志。"]
-    (out / "README_zh.md").write_text("\n".join(lines) + "\n")
+        lines += ["", f"**{representation}**", "", f"- LR run at {info['lr']}", f"- RF run at {info['rf']}",
+                  f"- LR code revision {info['lr_code']}", f"- Embedding descriptor at {info['descriptor']}"]
+    lines += ["", "The Handcrafted and Balanced RF comparisons reuse verified OOF predictions. The Fused RF rerun supplied missing instance-level metrics under the same protocol and reproduced the historical body-level confusion matrix, BA and macro-F1. Prior RF runs and frozen assets remain intact.",
+        "On this benchmark, LR improved body-level BA and macro-F1 over RF for Balanced and Fused. Use this fixed LR probe for learned embeddings and retain RF as a nonlinear control. Handcrafted did not show the same BA gain. These findings may differ for other representations, checkpoints or tasks. No hyperparameter search or model selection was performed.",
+        "Each run stores the owner, checkpoint and embedding identities and hashes, frozen instances and folds, instance and body OOF predictions, confusion matrices, metrics, training records and logs."]
+    (out / "README.md").write_text("\n".join(lines) + "\n")
     dump(out / "_SUCCESS.json", dict(status="complete"))
     print(pd.DataFrame(rows).to_string(index=False))
     print("CONVERGED", len(iterations), min(iterations), max(iterations))
