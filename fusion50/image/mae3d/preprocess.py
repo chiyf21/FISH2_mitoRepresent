@@ -139,8 +139,8 @@ def force_min_shape_by_global_scaling(img, min_shape, order=1):
         order=order,
     ).astype(np.float32, copy=False)
 
-    # 极少数情况下，zoom 的四舍五入可能仍导致某个轴差 1 个 voxel。
-    # 这种情况下再补一次整体 scale，而不是只补单轴。
+    # Rounding during zoom can leave one axis one voxel short.
+    # Apply one more uniform scaling step across all axes.
     for _ in range(2):
         od, oh, ow = out.shape
         if od >= pd and oh >= ph and ow >= pw:
@@ -193,7 +193,7 @@ def sample_patches_from_one_volume(
         if patch is None:
             break
 
-        # 关键改动：切出来之后先判断是不是全黑块
+        # Check each newly extracted block for all-black pixels.
         patch_max = float(np.max(patch))
 
         if patch_max <= black_eps:
